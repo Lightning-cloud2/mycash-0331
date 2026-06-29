@@ -27,16 +27,16 @@ import { Toaster } from "@/components/ui/sonner";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Expense Tracker — Track your spending" },
+      { title: "Quản lý chi tiêu — Theo dõi chi tiêu cá nhân" },
       {
         name: "description",
         content:
-          "A clean personal expense tracker. Add expenses, see totals, and break spending down by category.",
+          "Ứng dụng quản lý chi tiêu cá nhân đơn giản. Thêm chi tiêu, xem tổng và phân loại theo danh mục.",
       },
-      { property: "og:title", content: "Expense Tracker" },
+      { property: "og:title", content: "Quản lý chi tiêu" },
       {
         property: "og:description",
-        content: "Track personal spending by category with a clean, minimal UI.",
+        content: "Theo dõi chi tiêu cá nhân theo danh mục với giao diện gọn gàng.",
       },
     ],
   }),
@@ -52,20 +52,17 @@ type Expense = {
 };
 
 const CATEGORIES = [
-  "Food",
-  "Transport",
-  "Housing",
-  "Shopping",
-  "Entertainment",
-  "Health",
-  "Bills",
-  "Other",
+  "Ăn uống",
+  "Di chuyển",
+  "Mua sắm",
+  "Hóa đơn & Tiện ích",
+  "Khác",
 ] as const;
 
 const STORAGE_KEY = "expense-tracker:v1";
 
-const fmt = (n: number) =>
-  n.toLocaleString(undefined, { style: "currency", currency: "USD" });
+const fmtVND = (n: number) =>
+  `${Math.round(n).toLocaleString("vi-VN")} đ`;
 
 function Index() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -106,13 +103,13 @@ function Index() {
   const handleSave = (data: Omit<Expense, "id">, id?: string) => {
     if (id) {
       setExpenses((prev) => prev.map((e) => (e.id === id ? { ...e, ...data } : e)));
-      toast.success("Expense updated");
+      toast.success("Đã cập nhật chi tiêu");
     } else {
       setExpenses((prev) => [
         ...prev,
         { ...data, id: crypto.randomUUID() },
       ]);
-      toast.success("Expense added");
+      toast.success("Đã thêm chi tiêu");
     }
     setEditing(null);
     setDialogOpen(false);
@@ -120,7 +117,7 @@ function Index() {
 
   const handleDelete = (id: string) => {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
-    toast.success("Expense deleted");
+    toast.success("Đã xóa chi tiêu");
   };
 
   return (
@@ -130,10 +127,10 @@ function Index() {
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Expense Tracker
+              Quản lý chi tiêu
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Keep tabs on where your money goes.
+              Theo dõi xem tiền của bạn đi đâu.
             </p>
           </div>
           <Dialog
@@ -146,7 +143,7 @@ function Index() {
             <DialogTrigger asChild>
               <Button size="lg">
                 <Plus className="mr-2 h-4 w-4" />
-                Add expense
+                Thêm chi tiêu
               </Button>
             </DialogTrigger>
             <ExpenseDialog
@@ -161,21 +158,21 @@ function Index() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Total spending
+                Tổng chi tiêu
               </CardTitle>
               <Wallet className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-foreground">{fmt(total)}</div>
+              <div className="text-3xl font-bold text-foreground">{fmtVND(total)}</div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Across {expenses.length} {expenses.length === 1 ? "entry" : "entries"}
+                Trên {expenses.length} {expenses.length === 1 ? "mục" : "mục"}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Top category
+                Danh mục cao nhất
               </CardTitle>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -184,21 +181,21 @@ function Index() {
                 {byCategory[0]?.[0] ?? "—"}
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                {byCategory[0] ? fmt(byCategory[0][1]) : "No spending yet"}
+                {byCategory[0] ? fmtVND(byCategory[0][1]) : "Chưa có chi tiêu"}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Categories used
+                Danh mục đã dùng
               </CardTitle>
               <Tags className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-foreground">{byCategory.length}</div>
               <p className="mt-1 text-xs text-muted-foreground">
-                of {CATEGORIES.length} available
+                trên {CATEGORIES.length} danh mục
               </p>
             </CardContent>
           </Card>
@@ -207,13 +204,13 @@ function Index() {
         <section className="mt-8 grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Expenses</CardTitle>
+              <CardTitle>Chi tiêu</CardTitle>
             </CardHeader>
             <CardContent>
               {sorted.length === 0 ? (
                 <div className="rounded-lg border border-dashed py-12 text-center">
                   <p className="text-sm text-muted-foreground">
-                    No expenses yet. Add your first one to get started.
+                    Chưa có chi tiêu nào. Thêm mục đầu tiên để bắt đầu.
                   </p>
                 </div>
               ) : (
@@ -227,7 +224,7 @@ function Index() {
                         <div className="flex items-center gap-2">
                           <Badge variant="secondary">{e.category}</Badge>
                           <span className="text-xs text-muted-foreground">
-                            {new Date(e.date).toLocaleDateString()}
+                            {new Date(e.date).toLocaleDateString("vi-VN")}
                           </span>
                         </div>
                         {e.note && (
@@ -238,14 +235,14 @@ function Index() {
                       </div>
                       <div className="text-right">
                         <div className="font-semibold text-foreground">
-                          {fmt(e.amount)}
+                          {fmtVND(e.amount)}
                         </div>
                       </div>
                       <div className="flex gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label="Edit expense"
+                          aria-label="Sửa chi tiêu"
                           onClick={() => {
                             setEditing(e);
                             setDialogOpen(true);
@@ -256,7 +253,7 @@ function Index() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label="Delete expense"
+                          aria-label="Xóa chi tiêu"
                           onClick={() => handleDelete(e.id)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -271,11 +268,11 @@ function Index() {
 
           <Card>
             <CardHeader>
-              <CardTitle>By category</CardTitle>
+              <CardTitle>Theo danh mục</CardTitle>
             </CardHeader>
             <CardContent>
               {byCategory.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No data yet.</p>
+                <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>
               ) : (
                 <ul className="space-y-3">
                   {byCategory.map(([cat, amt]) => {
@@ -284,7 +281,7 @@ function Index() {
                       <li key={cat}>
                         <div className="mb-1 flex justify-between text-sm">
                           <span className="font-medium text-foreground">{cat}</span>
-                          <span className="text-muted-foreground">{fmt(amt)}</span>
+                          <span className="text-muted-foreground">{fmtVND(amt)}</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-muted">
                           <div
@@ -313,20 +310,30 @@ function ExpenseDialog({
   onSave: (data: Omit<Expense, "id">, id?: string) => void;
 }) {
   const today = new Date().toISOString().slice(0, 10);
-  const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
-  const [category, setCategory] = useState<string>(initial?.category ?? "Food");
+  const formatGroups = (digits: string) =>
+    digits ? Number(digits).toLocaleString("vi-VN") : "";
+  const [amount, setAmount] = useState(
+    initial ? formatGroups(String(Math.round(initial.amount))) : "",
+  );
+  const [category, setCategory] = useState<string>(initial?.category ?? CATEGORIES[0]);
   const [date, setDate] = useState(initial?.date ?? today);
   const [note, setNote] = useState(initial?.note ?? "");
 
+  const handleAmountChange = (v: string) => {
+    const digits = v.replace(/\D/g, "");
+    setAmount(formatGroups(digits));
+  };
+
   const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
-    const amt = parseFloat(amount);
+    const digits = amount.replace(/\D/g, "");
+    const amt = parseFloat(digits);
     if (!isFinite(amt) || amt <= 0) {
-      toast.error("Enter a valid amount");
+      toast.error("Vui lòng nhập số tiền hợp lệ");
       return;
     }
     if (!date) {
-      toast.error("Pick a date");
+      toast.error("Vui lòng chọn ngày");
       return;
     }
     onSave(
@@ -343,25 +350,24 @@ function ExpenseDialog({
   return (
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>{initial ? "Edit expense" : "Add expense"}</DialogTitle>
+        <DialogTitle>{initial ? "Sửa chi tiêu" : "Thêm chi tiêu"}</DialogTitle>
       </DialogHeader>
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="amount">Amount</Label>
+            <Label htmlFor="amount">Số tiền (đ)</Label>
             <Input
               id="amount"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="0.00"
+              type="text"
+              inputMode="numeric"
+              placeholder="0"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(e) => handleAmountChange(e.target.value)}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="date">Date</Label>
+            <Label htmlFor="date">Ngày</Label>
             <Input
               id="date"
               type="date"
@@ -372,7 +378,7 @@ function ExpenseDialog({
           </div>
         </div>
         <div className="space-y-2">
-          <Label>Category</Label>
+          <Label>Danh mục</Label>
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger>
               <SelectValue />
@@ -387,17 +393,17 @@ function ExpenseDialog({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="note">Note</Label>
+          <Label htmlFor="note">Ghi chú</Label>
           <Input
             id="note"
-            placeholder="Optional short note"
+            placeholder="Ghi chú ngắn (tùy chọn)"
             maxLength={140}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
         </div>
         <DialogFooter>
-          <Button type="submit">{initial ? "Save changes" : "Add expense"}</Button>
+          <Button type="submit">{initial ? "Lưu thay đổi" : "Thêm chi tiêu"}</Button>
         </DialogFooter>
       </form>
     </DialogContent>
