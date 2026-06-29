@@ -1,4 +1,4 @@
-# Personal Expense Tracker - CSI106 Practical Exam
+# Personal Expense Tracker
 
 Một ứng dụng web quản lý chi tiêu cá nhân đơn giản, được xây dựng trong khuôn khổ Bài thi thực hành môn CSI106 (Software Engineering Project).
 
